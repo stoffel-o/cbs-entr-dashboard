@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBS ENTR Specialist Dashboard · Q2 FY27</title>
+<style>
+#auth-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #032D60;
+  display: flex; align-items: center; justify-content: center;
+}
+#auth-box {
+  background: #fff; border-radius: 12px; padding: 40px 48px;
+  width: 360px; box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+  text-align: center;
+}
+#auth-box h2 { color: #032D60; margin: 0 0 4px; font-size: 18px; }
+#auth-box p  { color: #555; font-size: 13px; margin: 0 0 24px; }
+#auth-pw {
+  width: 100%; box-sizing: border-box;
+  border: 1.5px solid #c0cfe8; border-radius: 7px;
+  padding: 10px 14px; font-size: 15px; letter-spacing: 2px;
+  outline: none; margin-bottom: 12px;
+}
+#auth-pw:focus { border-color: #0176D3; }
+#auth-submit {
+  width: 100%; background: #0176D3; color: #fff;
+  border: none; border-radius: 7px; padding: 11px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+#auth-submit:hover { background: #014486; }
+#auth-err { color: #BA0517; font-size: 12px; margin-top: 8px; min-height: 16px; }
+</style>
+<script>
+(function() {
+  const KEY = 'cbsentr_auth';
+  if (sessionStorage.getItem(KEY) === '1') return;
+  document.addEventListener('DOMContentLoaded', function() {
+    const overlay = document.getElementById('auth-overlay');
+    if (!overlay) return;
+    const input = document.getElementById('auth-pw');
+    const err   = document.getElementById('auth-err');
+    function attempt() {
+      if (input.value.trim().toUpperCase() === 'CBSENTR') {
+        sessionStorage.setItem(KEY, '1');
+        overlay.remove();
+      } else {
+        err.textContent = 'Incorrect password. Try again.';
+        input.value = '';
+        input.focus();
+      }
+    }
+    document.getElementById('auth-submit').addEventListener('click', attempt);
+    input.addEventListener('keydown', function(e) { if (e.key === 'Enter') attempt(); });
+    input.focus();
+  });
+})();
+</script>
+<style>
+:root {
+  --navy:    #032D60;
+  --navy2:   #0C3B6E;
+  --blue:    #0176D3;
+  --blue2:   #014486;
+  --green:   #2E844A;
+  --green2:  #194E31;
+  --orange:  #E07B00;
+  --red:     #BA0517;
+  --red2:    #8B0311;
+  --gray:    #706E6B;
+  --bg:      #F4F6F9;
+  --white:   #FFFFFF;
+  --border:  #DDDBDA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Salesforce Sans', Arial, sans-serif; background: var(--bg); color: #181818; font-size: 13px; }
+
+.page-header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: white; padding: 14px 24px;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 3px solid var(--blue);
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.header-top h1 { font-size: 19px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; }
+.header-meta { font-size: 11px; opacity: .7; margin-top: 2px; }
+
+.evp-toggle-wrap { display: flex; align-items: center; gap: 10px; }
+.evp-toggle-label { font-size: 11px; font-weight: 600; opacity: .8; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+.evp-toggle { display: flex; background: rgba(255,255,255,.12); border-radius: 20px; padding: 3px; gap: 2px; }
+.evp-btn {
+  padding: 5px 16px; border: none; border-radius: 16px; cursor: pointer;
+  font-size: 12px; font-weight: 700; letter-spacing: .3px;
+  transition: all .18s; color: rgba(255,255,255,.7); background: transparent;
+}
+.evp-btn.active { background: white; color: var(--navy); }
+.evp-btn:not(.active):hover { background: rgba(255,255,255,.18); color: white; }
+
+.targets-banner {
+  background: #F9E8B1; border-bottom: 1px solid #E8C000;
+  padding: 5px 24px; font-size: 11px; color: #7D5A00;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.tab-bar {
+  background: var(--navy); display: flex;
+  padding: 0 24px; overflow-x: auto; gap: 2px;
+}
+.tab-btn {
+  padding: 10px 20px; color: rgba(255,255,255,.65);
+  border: none; background: none; cursor: pointer;
+  font-size: 13px; font-weight: 600;
+  border-bottom: 3px solid transparent;
+  transition: all .15s; white-space: nowrap;
+  user-select: none; line-height: 1.3;
+}
+.tab-btn:hover { color: white; background: rgba(255,255,255,.07); }
+.tab-btn.active { color: white; border-bottom-color: #4BC076; }
+
+.main { padding: 18px 24px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.scorecard-wrap { background: white; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+.scorecard-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.scorecard-table th {
+  background: var(--navy); color: white; padding: 7px 8px;
+  text-align: center; font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .4px;
+}
+.scorecard-table th.col-label { text-align: left; min-width: 120px; }
+.scorecard-table td { padding: 9px 8px; text-align: center; border-bottom: 1px solid #f0efed; }
+.scorecard-table td.col-label { text-align: left; font-weight: 700; background: #F8F7F6; padding-left: 14px; }
+.scorecard-table tr:last-child td { border-bottom: none; }
+.scorecard-table .total-row td { background: #EDF3FB; font-weight: 700; }
+.scorecard-table .sub-row td { font-size: 11px; background: #fff; border-bottom: 1px solid #f5f5f5; }
+.scorecard-table .sub-row td.col-label { background: #fafafa; padding-left: 24px; font-weight: 600; color: #444; font-style: normal; }
+.scorecard-table .note-row td { font-style: italic; font-size: 10px; color: #888; }
+.col-group-header th { background: var(--navy2) !important; }
+.col-group-header th:first-child { background: var(--navy) !important; }
+
+.val-g { color: var(--green); font-weight: 700; }
+.val-o { color: var(--orange); font-weight: 700; }
+.val-r { color: var(--red); font-weight: 700; }
+.val-n { color: #444; }
+.metric-big { font-size: 14px; font-weight: 800; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.card { background: white; border-radius: 8px; border: 1px solid var(--border); padding: 14px; overflow: hidden; }
+.card-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+  color: var(--navy); margin-bottom: 10px; padding-bottom: 7px;
+  border-bottom: 2px solid var(--border);
+}
+.card-title .badge {
+  display: inline-block; background: var(--blue); color: white;
+  font-size: 9px; padding: 1px 6px; border-radius: 10px; margin-left: 6px;
+}
+
+.deal-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.deal-table th {
+  text-align: left; padding: 5px 8px; background: #f7f7f7;
+  border-bottom: 1px solid var(--border); font-size: 9.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .4px; color: var(--gray);
+}
+.deal-table td { padding: 6px 8px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+.deal-table tr:last-child td { border-bottom: none; }
+.deal-table tr:hover td { background: #f8f9fb; }
+.deal-table .rank { color: #bbb; font-size: 10px; width: 18px; }
+.deal-table .acct { font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deal-table .acv-won  { font-weight: 800; color: var(--green); }
+.deal-table .acv-open { font-weight: 700; color: var(--navy); }
+.deal-table .acv-pg   { font-weight: 700; color: var(--blue); }
+
+.rvp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.rvp-table th { text-align: left; padding: 5px 8px; background: #f7f7f7; border-bottom: 1px solid var(--border); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--gray); }
+.rvp-table td { padding: 6px 8px; border-bottom: 1px solid #f5f5f5; }
+.rvp-table tr:last-child td { border-bottom: none; }
+
+.deal-tag { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 8px; background: #EDF3FB; color: var(--navy); white-space: nowrap; }
+.deal-tag.Commit       { background: #D4EDDA; color: var(--green2); }
+.deal-tag.Best-Case    { background: #FFF3CD; color: #7D5A00; }
+.deal-tag.Pipeline     { background: #EDF3FB; color: var(--navy); }
+.deal-tag.mfj-IN       { background: #D4EDDA; color: var(--green2); }
+.deal-tag.mfj-up-plus  { background: #FFF3CD; color: #7D5A00; }
+.deal-tag.mfj-up-minus { background: #FFF3CD; color: #9E4200; }
+.deal-tag.mfj-none     { background: #F8D7DA; color: var(--red2); }
+
+.directs-panel {
+  background: #EAF4FF; border: 2px solid #0176D3; border-radius: 8px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.directs-header {
+  background: #0176D3; color: white; padding: 9px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.directs-header h3 { font-size: 12px; font-weight: 700; letter-spacing: .4px; }
+.directs-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.directs-table th { background: #D6EAFF; color: var(--navy2); padding: 6px 10px; text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: .4px; font-weight: 700; }
+.directs-table td { padding: 8px 10px; border-bottom: 1px solid #C9DFF5; }
+.directs-table tr:last-child td { border-bottom: none; }
+.directs-table tbody tr:not(.subtotal-row):hover { background: #D6EAFF; }
+.directs-table .subtotal-row td { background: #B8D7F5; font-weight: 700; color: var(--navy2); }
+
+.hotspot-list { list-style: none; }
+.hotspot-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0efed; }
+.hotspot-item:last-child { border-bottom: none; }
+.hotspot-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.hotspot-icon.red    { background: #FDECEA; color: var(--red); }
+.hotspot-icon.orange { background: #FFF3E0; color: var(--orange); }
+.hotspot-num { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: white; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.hotspot-text { font-size: 12px; line-height: 1.5; color: #333; }
+
+.mini-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.mini-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer; transition: box-shadow .15s; }
+.mini-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.mini-card-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--navy); margin-bottom: 4px; }
+.mini-card-sub { font-size: 9px; color: var(--gray); margin-bottom: 4px; font-style: italic; }
+.mini-card-acv { font-size: 20px; font-weight: 800; }
+.mini-card-note { font-size: 10px; color: #888; margin-top: 2px; }
+.mini-card-row { display: flex; gap: 10px; margin-top: 8px; font-size: 11px; }
+
+.legend-bar {
+  position: sticky; bottom: 0; background: rgba(255,255,255,.97); backdrop-filter: blur(4px);
+  border-top: 1px solid var(--border); padding: 5px 24px;
+  display: flex; gap: 14px; font-size: 10px; align-items: center; flex-wrap: wrap;
+}
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 3px; vertical-align: middle; }
+.footnote { font-size: 10px; color: var(--gray); font-style: italic; margin-top: 5px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div id="auth-overlay">
+  <div id="auth-box">
+    <h2>CBS ENTR Specialist Dashboard</h2>
+    <p>Q2 FY27 · Enter access password to continue</p>
+    <input id="auth-pw" type="password" placeholder="Password" autocomplete="off" />
+    <button id="auth-submit">Access Dashboard</button>
+    <div id="auth-err"></div>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="header-top">
+    <div>
+      <h1>CBS ENTR Specialist Dashboard</h1>
+      <div class="header-meta">Q2 FY27 · July 7, 2026 · Scope: Thomas Bockholt + Daniel Erenburg</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <button onclick="copyFeedbackLink()" id="feedbackBtn" style="background:#f0f4ff;border:1px solid #c0cfe8;color:#032D60;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">🔗 Copy Link</button>
+      <div class="evp-toggle-wrap">
+        <span class="evp-toggle-label">EVP View</span>
+        <div class="evp-toggle">
+          <button class="evp-btn active" data-evp="all"       onclick="setEVP(this)">Combined</button>
+          <button class="evp-btn"        data-evp="erenburg"  onclick="setEVP(this)">Dan Erenburg</button>
+          <button class="evp-btn"        data-evp="bockholt"  onclick="setEVP(this)">Tom Bockholt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="targets-banner">
+  ⚠️ <strong>Targets are placeholder</strong> — replace <code>target_m</code> values in the script with confirmed FP targets.
+  &nbsp;·&nbsp; 🗒️ PG'd + Closed deal tables are <em>stub data</em> — swap with deal-level Snowflake queries.
+</div>
+
+<div class="tab-bar" id="tabBar"></div>
+<div class="main" id="mainContent"></div>
+
+<div class="legend-bar">
+  <span style="font-weight:600;color:#555">Color Key:</span>
+  <span><span class="legend-dot" style="background:var(--green)"></span>On/Above Target</span>
+  <span><span class="legend-dot" style="background:var(--orange)"></span>At Risk (≤20% gap)</span>
+  <span><span class="legend-dot" style="background:var(--red)"></span>Below Target</span>
+  <span style="margin-left:8px;color:var(--gray)">MFJ: IN=committed · UP+=upside · UP-=risk · None=unflagged</span>
+  <span style="margin-left:auto;color:var(--gray)">Snowflake · GDSO_CRT_OP_VW + GDSO_CRT_ACV_VW · CBS ENTR</span>
+</div>
+
+<script>
+// ─── EVP / RVP MAPPING ──────────────────────────────────────────────────────
+const EVP_RVP = {
+  erenburg: ["Amy Smith","Jim Smith","Julie Nassiri","Tamer Azar"],
+  bockholt: ["Jen Coker","Laura Landau","Maria Puglisi","Ryan Crombeen"]
+};
+
+// ACV by RVP (CLOUD_AMT, GDSO_CRT_ACV_VW, Q2 FY27 vs Q2 FY26)
+// Sub-level keys kept for AI & Data breakout; top-level keys match new tabs.
+const ACV_BY_RVP = {
+  // ── sub-level for AI & Data breakout ───────────────────────────────────────
+  "Agentforce": {
+    "Amy Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Jim Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Julie Nassiri": { fy26: 0.233, fy27: 0.047 },
+    "Tamer Azar":    { fy26: 0.522, fy27: 0.590 },
+    "Jen Coker":     { fy26: 0.667, fy27: 0.009 },
+    "Laura Landau":  { fy26: 0.003, fy27: 0.000 },
+    "Maria Puglisi": { fy26: 0.000, fy27: 0.000 },
+    "Ryan Crombeen": { fy26: 0.018, fy27: 0.103 }
+  },
+  "Data Cloud": {
+    "Amy Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Jim Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Julie Nassiri": { fy26: 0.186, fy27: 0.261 },
+    "Tamer Azar":    { fy26: 2.008, fy27: 0.000 },
+    "Jen Coker":     { fy26: 1.183, fy27: 0.003 },
+    "Laura Landau":  { fy26: 0.060, fy27: 0.000 },
+    "Maria Puglisi": { fy26: 0.000, fy27: 0.000 },
+    "Ryan Crombeen": { fy26: 0.951, fy27: 0.000 }
+  },
+  // ── top-level tab keys ─────────────────────────────────────────────────────
+  // AI & Data = Agentforce + Data Cloud
+  "AI & Data": {
+    "Amy Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Jim Smith":     { fy26: 0.000, fy27: 0.000 },
+    "Julie Nassiri": { fy26: 0.419, fy27: 0.308 },
+    "Tamer Azar":    { fy26: 2.530, fy27: 0.590 },
+    "Jen Coker":     { fy26: 1.850, fy27: 0.012 },
+    "Laura Landau":  { fy26: 0.063, fy27: 0.000 },
+    "Maria Puglisi": { fy26: 0.000, fy27: 0.000 },
+    "Ryan Crombeen": { fy26: 0.969, fy27: 0.103 }
+  },
+  // Specialist = old Platform (Service/CX) + old Analytics (Tableau)
+  "Specialist": {
+    "Amy Smith":     { fy26: 1.588, fy27: 0.240 },
+    "Jim Smith":     { fy26: 0.335, fy27: 0.198 },
+    "Julie Nassiri": { fy26: 2.752, fy27: 1.217 },
+    "Tamer Azar":    { fy26: 2.303, fy27: 0.458 },
+    "Jen Coker":     { fy26: 1.376, fy27: 0.052 },
+    "Laura Landau":  { fy26: 0.230, fy27: 0.316 },
+    "Maria Puglisi": { fy26: 1.923, fy27: 0.315 },
+    "Ryan Crombeen": { fy26: 0.427, fy27: 0.141 }
+  },
+  // Data Foundation = old Specialist (MuleSoft + Informatica)
+  "Data Foundation": {
+    "Amy Smith":     { fy26: 1.515, fy27: 0.011 },
+    "Jim Smith":     { fy26: 0.176, fy27: 0.008 },
+    "Julie Nassiri": { fy26: 1.150, fy27: 0.284 },
+    "Tamer Azar":    { fy26: 2.442, fy27: 0.359 },
+    "Jen Coker":     { fy26: 1.150, fy27: 0.041 },
+    "Laura Landau":  { fy26: 0.117, fy27: 0.050 },
+    "Maria Puglisi": { fy26: 0.188, fy27: 0.158 },
+    "Ryan Crombeen": { fy26: 1.050, fy27: 0.126 }
+  },
+  // ── sub-level for Specialist breakout (Service/Analytics actuals; others stub $0) ─
+  "Service": {
+    "Amy Smith":     { fy26: 0.796, fy27: 0.139 },
+    "Jim Smith":     { fy26: 0.168, fy27: 0.168 },
+    "Julie Nassiri": { fy26: 1.380, fy27: 1.062 },
+    "Tamer Azar":    { fy26: 1.155, fy27: 0.347 },
+    "Jen Coker":     { fy26: 0.978, fy27: 0.048 },
+    "Laura Landau":  { fy26: 0.163, fy27: 0.123 },
+    "Maria Puglisi": { fy26: 1.366, fy27: 0.302 },
+    "Ryan Crombeen": { fy26: 0.303, fy27: 0.139 }
+  },
+  "Analytics": {
+    "Amy Smith":     { fy26: 0.489, fy27: 0.101 },
+    "Jim Smith":     { fy26: 0.103, fy27: 0.000 },
+    "Julie Nassiri": { fy26: 0.848, fy27: 0.155 },
+    "Tamer Azar":    { fy26: 0.710, fy27: 0.111 },
+    "Jen Coker":     { fy26: 0.546, fy27: 0.000 },
+    "Laura Landau":  { fy26: 0.091, fy27: 0.193 },
+    "Maria Puglisi": { fy26: 0.763, fy27: 0.000 },
+    "Ryan Crombeen": { fy26: 0.169, fy27: 0.000 }
+  }
+};
+
+// ─── FY26 OP & PG STUBS (replace with GDSO_CRT_OP_VW Q2 FY26 actuals) ───────
+const OP_FY26_BY_RVP = {
+  "AI & Data": {
+    "Amy Smith":2.10,"Jim Smith":0.85,"Julie Nassiri":1.80,"Tamer Azar":5.20,
+    "Jen Coker":3.10,"Laura Landau":1.20,"Maria Puglisi":0.15,"Ryan Crombeen":2.40
+  },
+  "Specialist": {
+    "Amy Smith":1.90,"Jim Smith":3.10,"Julie Nassiri":3.50,"Tamer Azar":5.80,
+    "Jen Coker":1.20,"Laura Landau":0.90,"Maria Puglisi":1.40,"Ryan Crombeen":1.00
+  },
+  "Data Foundation": {
+    "Amy Smith":2.20,"Jim Smith":0.50,"Julie Nassiri":2.80,"Tamer Azar":8.50,
+    "Jen Coker":1.60,"Laura Landau":7.20,"Maria Puglisi":0.50,"Ryan Crombeen":1.40
+  }
+};
+
+const PG_FY26_BY_RVP = {
+  "AI & Data": {
+    "Amy Smith":0.80,"Jim Smith":0.65,"Julie Nassiri":1.40,"Tamer Azar":2.80,
+    "Jen Coker":1.20,"Laura Landau":0.60,"Maria Puglisi":0.10,"Ryan Crombeen":1.50
+  },
+  "Specialist": {
+    "Amy Smith":0.85,"Jim Smith":1.80,"Julie Nassiri":3.20,"Tamer Azar":1.50,
+    "Jen Coker":0.95,"Laura Landau":0.70,"Maria Puglisi":1.10,"Ryan Crombeen":0.80
+  },
+  "Data Foundation": {
+    "Amy Smith":1.20,"Jim Smith":0.30,"Julie Nassiri":2.10,"Tamer Azar":5.80,
+    "Jen Coker":1.00,"Laura Landau":3.80,"Maria Puglisi":0.40,"Ryan Crombeen":1.10
+  }
+};
+
+// ─── FY26 PRODUCT-LEVEL STUBS for deal-band Y/Y (replace with GDSO actuals) ─
+const PROD_FY26 = {
+  "AI & Data": {
+    erenburg: {
+      "Agentforce / Flex Credits": { acv:1.22, op:6.50, pg:5.80 },
+      "Agentforce / Regrello":     { acv:0.42, op:1.80, pg:2.40 },
+      "Data Cloud":                { acv:1.77, op:2.80, pg:2.20 }
+    },
+    bockholt: {
+      "Agentforce / Flex Credits": { acv:0.67, op:2.10, pg:1.80 },
+      "Agentforce / Regrello":     { acv:0.02, op:0.50, pg:0.30 },
+      "Data Cloud":                { acv:2.21, op:3.80, pg:2.50 }
+    }
+  },
+  "Specialist": {
+    erenburg: {
+      "Service":        { acv:3.50, op:5.20, pg:4.10 },
+      "Analytics":      { acv:2.15, op:4.00, pg:4.00 },
+      "Slack":          { acv:0.00, op:0.80, pg:0.40 },
+      "Marketing":      { acv:0.00, op:0.60, pg:0.30 },
+      "Commerce":       { acv:0.00, op:0.40, pg:0.20 },
+      "Success Plans":  { acv:0.00, op:0.20, pg:0.10 }
+    },
+    bockholt: {
+      "Service":        { acv:2.81, op:4.60, pg:3.50 },
+      "Analytics":      { acv:1.57, op:2.50, pg:2.05 },
+      "Slack":          { acv:0.00, op:0.60, pg:0.30 },
+      "Marketing":      { acv:0.00, op:0.50, pg:0.25 },
+      "Commerce":       { acv:0.00, op:0.30, pg:0.15 },
+      "Success Plans":  { acv:0.00, op:0.20, pg:0.10 }
+    }
+  },
+  "Data Foundation": {
+    erenburg: {
+      "MuleSoft Legacy":      { acv:2.18, op:5.20, pg:4.80 },
+      "MuleSoft Integration": { acv:1.77, op:6.80, pg:5.20 },
+      "INFA / Data Mgmt":     { acv:1.25, op:3.50, pg:2.80 }
+    },
+    bockholt: {
+      "MuleSoft Legacy":      { acv:1.59, op:3.10, pg:2.80 },
+      "MuleSoft Integration": { acv:1.02, op:4.20, pg:3.60 },
+      "INFA / Data Mgmt":     { acv:0.59, op:2.20, pg:1.90 }
+    }
+  }
+};
+
+// Assumed FY26 band distribution for Y/Y derivation — replace with deal-level data
+const BAND_SPLIT = { '$1M+': 0.42, '$500K–$1M': 0.28, '$250K–$500K': 0.18, '<$250K': 0.12 };
+
+// ─── MAIN DATA ──────────────────────────────────────────────────────────────
+const DATA = {
+  tabs: ["AI & Data", "Specialist", "Data Foundation"],
+
+  scorecard: {
+    // AI & Data = Agentforce + Data Cloud (combined), with sub-breakout
+    "AI & Data": {
+      target_m: 5.5, total_op_m: 11.44, velocity_pct: 55.3,
+      coverage_x: 2.1, s4_coverage_x: 1.7, mfj_no_pct: 0.0,
+      rvp_breakdown: {
+        "Amy Smith": 3.49, "Tamer Azar": 3.40, "Ryan Crombeen": 1.55,
+        "Julie Nassiri": 1.56, "Laura Landau": 0.80, "Jim Smith": 0.37,
+        "Jen Coker": 0.27, "Maria Puglisi": 0.00
+      },
+      sub: {
+        "Agentforce": {
+          target_m: 2.5, total_op_m: 6.48, velocity_pct: 33.1,
+          coverage_x: 3.7, s4_coverage_x: 2.1, mfj_no_pct: 0.0,
+          rvp_breakdown: {"Tamer Azar":2.64,"Amy Smith":2.22,"Laura Landau":0.8,"Julie Nassiri":0.39,"Jen Coker":0.2,"Jim Smith":0.12,"Ryan Crombeen":0.11}
+        },
+        "Data Cloud": {
+          target_m: 3.0, total_op_m: 4.96, velocity_pct: 73.8,
+          coverage_x: 1.8, s4_coverage_x: 1.3, mfj_no_pct: 0.0,
+          rvp_breakdown: {"Ryan Crombeen":1.44,"Amy Smith":1.27,"Julie Nassiri":1.17,"Tamer Azar":0.76,"Jim Smith":0.25,"Jen Coker":0.07}
+        }
+      }
+    },
+    // Specialist = Service/CX + Analytics/Tableau
+    "Specialist": {
+      target_m: 7.5, total_op_m: 13.80, velocity_pct: 34.6,
+      coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+      rvp_breakdown: {
+        "Tamer Azar": 4.77, "Jim Smith": 2.73, "Julie Nassiri": 2.80,
+        "Amy Smith": 1.76, "Laura Landau": 0.84, "Maria Puglisi": 0.48,
+        "Ryan Crombeen": 0.38, "Jen Coker": 0.03
+      },
+      sub: {
+        "Service": {
+          target_m: 3.0, total_op_m: 5.50, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":1.90,"Jim Smith":1.09,"Julie Nassiri":1.12,"Amy Smith":0.70,"Laura Landau":0.33,"Maria Puglisi":0.19,"Ryan Crombeen":0.15,"Jen Coker":0.01}
+        },
+        "Analytics": {
+          target_m: 1.75, total_op_m: 3.20, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":1.11,"Jim Smith":0.63,"Julie Nassiri":0.65,"Amy Smith":0.41,"Laura Landau":0.19,"Maria Puglisi":0.11,"Ryan Crombeen":0.09,"Jen Coker":0.01}
+        },
+        "Slack": {
+          target_m: 1.15, total_op_m: 2.10, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":0.73,"Jim Smith":0.42,"Julie Nassiri":0.43,"Amy Smith":0.27,"Laura Landau":0.13,"Maria Puglisi":0.07,"Ryan Crombeen":0.06,"Jen Coker":0.00}
+        },
+        "Marketing": {
+          target_m: 0.75, total_op_m: 1.40, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":0.48,"Jim Smith":0.28,"Julie Nassiri":0.28,"Amy Smith":0.18,"Laura Landau":0.09,"Maria Puglisi":0.05,"Ryan Crombeen":0.04,"Jen Coker":0.00}
+        },
+        "Commerce": {
+          target_m: 0.65, total_op_m: 1.20, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":0.41,"Jim Smith":0.24,"Julie Nassiri":0.24,"Amy Smith":0.15,"Laura Landau":0.07,"Maria Puglisi":0.04,"Ryan Crombeen":0.03,"Jen Coker":0.01}
+        },
+        "Success Plans": {
+          target_m: 0.20, total_op_m: 0.39, velocity_pct: 34.6,
+          coverage_x: 1.8, s4_coverage_x: 1.5, mfj_no_pct: 1.3,
+          rvp_breakdown: {"Tamer Azar":0.13,"Jim Smith":0.08,"Julie Nassiri":0.08,"Amy Smith":0.05,"Laura Landau":0.02,"Maria Puglisi":0.01,"Ryan Crombeen":0.01,"Jen Coker":0.00}
+        }
+      }
+    },
+    // Data Foundation = MuleSoft + Informatica
+    "Data Foundation": {
+      target_m: 2.9, total_op_m: 18.18, velocity_pct: 161.1,
+      coverage_x: 9.8, s4_coverage_x: 4.9, mfj_no_pct: 0.2,
+      rvp_breakdown: {
+        "Tamer Azar":7.02,"Laura Landau":6.4,"Julie Nassiri":2.4,
+        "Amy Smith":1.86,"Maria Puglisi":0.31,"Jen Coker":0.16,"Jim Smith":0.03
+      }
+    }
+  },
+
+  // Open pipe deals ≥ $250K
+  hot_deals: {
+    "AI & Data": [
+      {account:"WIPRO LIMITED",                          acv_k:2000, apm_l2:"Agentforce / Flex Credits", mfj:"UP -", forecast_cat:"Pipeline",  ae_owner:"Mustafa Abbassi",      rvp:"Tamer Azar",    close_qtr:"3"},
+      {account:"Teleperformance Se",                     acv_k:1371, apm_l2:"Agentforce / Flex Credits", mfj:"UP -", forecast_cat:"Best Case", ae_owner:"Karen Keating",        rvp:"Tamer Azar",    close_qtr:"3"},
+      {account:"Toll Brothers, Inc.",                    acv_k:1225, apm_l2:"Agentforce / Flex Credits", mfj:"UP -", forecast_cat:"Best Case", ae_owner:"George Michalopoulos", rvp:"Jim Smith",     close_qtr:"3"},
+      {account:"Cdw Corporation",                        acv_k:1150, apm_l2:"Agentforce / Regrello",     mfj:"UP -", forecast_cat:"Pipeline",  ae_owner:"Jordan Rzepka",        rvp:"Julie Nassiri", close_qtr:"3"},
+      {account:"Norwegian Cruise Line Holdings Ltd.",    acv_k:1260, apm_l2:"Data Cloud",                mfj:"IN",   forecast_cat:"Commit",    ae_owner:"Lissa Renk",           rvp:"Ryan Crombeen", close_qtr:"2"},
+      {account:"Genpact Limited",                        acv_k:1000, apm_l2:"Agentforce / Regrello",     mfj:"UP -", forecast_cat:"Best Case", ae_owner:"Thomas Baker",         rvp:"Amy Smith",     close_qtr:"2"},
+      {account:"Kpmg LLP",                               acv_k:1000, apm_l2:"Agentforce / Regrello",     mfj:"IN",   forecast_cat:"Pipeline",  ae_owner:"Stephanie DeVivo",     rvp:"Tamer Azar",    close_qtr:"3"}
+    ],
+    "Specialist": [
+      {account:"Ferguson Enterprises, LLC",              acv_k:1830, apm_l2:"Analytics",      mfj:"IN",   forecast_cat:"Pipeline",  ae_owner:"Nick Bruni",       rvp:"Julie Nassiri", close_qtr:"3"},
+      {account:"Robert Half Inc.",                       acv_k:1000, apm_l2:"Service",        mfj:"UP -", forecast_cat:"Pipeline",  ae_owner:"Erin DeSanto",     rvp:"Amy Smith",     close_qtr:"2"},
+      {account:"QXO, Inc.",                              acv_k:800,  apm_l2:"Service",        mfj:"UP+",  forecast_cat:"Best Case", ae_owner:"Rosanne Siegal",   rvp:"Jim Smith",     close_qtr:"2"},
+      {account:"International Business Machines Corp.", acv_k:860,  apm_l2:"Analytics",      mfj:"UP -", forecast_cat:"Best Case", ae_owner:"Douglas Thompson", rvp:"Tamer Azar",    close_qtr:"2"},
+      {account:"Slack — Zoom Video",                    acv_k:620,  apm_l2:"Slack",          mfj:"UP -", forecast_cat:"Best Case", ae_owner:"Brian Noonan",     rvp:"Jen Coker",     close_qtr:"2"},
+      {account:"Marriott International",                acv_k:540,  apm_l2:"Marketing",      mfj:"IN",   forecast_cat:"Pipeline",  ae_owner:"Sarah Connelly",   rvp:"Laura Landau",  close_qtr:"3"},
+      {account:"Nordstrom, Inc.",                       acv_k:480,  apm_l2:"Commerce",       mfj:"UP -", forecast_cat:"Best Case", ae_owner:"Kevin Park",       rvp:"Ryan Crombeen", close_qtr:"2"},
+      {account:"Hewlett Packard Enterprise",            acv_k:420,  apm_l2:"Success Plans",  mfj:"IN",   forecast_cat:"Pipeline",  ae_owner:"Dana Whitfield",   rvp:"Maria Puglisi", close_qtr:"3"}
+    ],
+    "Data Foundation": [
+      {account:"Kpmg LLP",                              acv_k:4500, apm_l2:"MuleSoft Legacy",      mfj:"UP+",  forecast_cat:"Commit",    ae_owner:"Richard Harding",    rvp:"Tamer Azar",   close_qtr:"3"},
+      {account:"Fedex Corporation",                     acv_k:3000, apm_l2:"INFA / Data Mgmt",    mfj:"UP -", forecast_cat:"Pipeline",  ae_owner:"Jeff Murphy",         rvp:"Laura Landau", close_qtr:"2"},
+      {account:"Deloitte Touche Tohmatsu Limited",      acv_k:2500, apm_l2:"INFA / Data Mgmt",    mfj:"IN",   forecast_cat:"Best Case", ae_owner:"Samantha Tsokris",    rvp:"Tamer Azar",   close_qtr:"2"},
+      {account:"Fedex Corporation",                     acv_k:1766, apm_l2:"MuleSoft Integration", mfj:"IN",   forecast_cat:"Commit",    ae_owner:"Jeff Murphy",         rvp:"Laura Landau", close_qtr:"2"},
+      {account:"Robert Half Inc.",                      acv_k:1500, apm_l2:"MuleSoft Integration", mfj:"UP+",  forecast_cat:"Best Case", ae_owner:"Greg Truckenmiller", rvp:"Amy Smith",    close_qtr:"2"},
+      {account:"Fedex Corporation",                     acv_k:1450, apm_l2:"MuleSoft Integration", mfj:"UP+",  forecast_cat:"Best Case", ae_owner:"Jeff Murphy",         rvp:"Laura Landau", close_qtr:"2"}
+    ]
+  },
+
+  // Deals newly piped in Q2 FY27 (stub — replace with GDSO_CRT_OP_VW created_date ≥ 2026-05-01)
+  pg_deals: {
+    "AI & Data": [
+      {account:"WIPRO LIMITED",                       acv_k:2000, apm_l2:"Agentforce / Flex Credits", ae_owner:"Mustafa Abbassi",      rvp:"Tamer Azar",    pg_date:"Jun 3"},
+      {account:"Teleperformance Se",                  acv_k:1371, apm_l2:"Agentforce / Flex Credits", ae_owner:"Karen Keating",        rvp:"Tamer Azar",    pg_date:"May 22"},
+      {account:"Norwegian Cruise Line Holdings Ltd.", acv_k:1260, apm_l2:"Data Cloud",                ae_owner:"Lissa Renk",           rvp:"Ryan Crombeen", pg_date:"May 15"},
+      {account:"Toll Brothers, Inc.",                 acv_k:1225, apm_l2:"Agentforce / Flex Credits", ae_owner:"George Michalopoulos", rvp:"Jim Smith",     pg_date:"Jun 15"},
+      {account:"Cdw Corporation",                     acv_k:1150, apm_l2:"Agentforce / Regrello",     ae_owner:"Jordan Rzepka",        rvp:"Julie Nassiri", pg_date:"May 18"},
+      {account:"Genpact Limited",                     acv_k:1000, apm_l2:"Agentforce / Regrello",     ae_owner:"Thomas Baker",         rvp:"Amy Smith",     pg_date:"Jun 1"}
+    ],
+    "Specialist": [
+      {account:"Ferguson Enterprises, LLC",              acv_k:1830, apm_l2:"Analytics",     ae_owner:"Nick Bruni",       rvp:"Julie Nassiri", pg_date:"May 25"},
+      {account:"International Business Machines Corp.", acv_k:860,  apm_l2:"Analytics",     ae_owner:"Douglas Thompson", rvp:"Tamer Azar",    pg_date:"Jun 10"},
+      {account:"Robert Half Inc.",                       acv_k:1000, apm_l2:"Service",       ae_owner:"Erin DeSanto",     rvp:"Amy Smith",     pg_date:"May 20"},
+      {account:"QXO, Inc.",                              acv_k:800,  apm_l2:"Service",       ae_owner:"Rosanne Siegal",   rvp:"Jim Smith",     pg_date:"Jun 5"},
+      {account:"Fidelity Investments",                   acv_k:650,  apm_l2:"Service",       ae_owner:"—",                rvp:"Julie Nassiri", pg_date:"Jun 12"},
+      {account:"Genpact Limited",                        acv_k:650,  apm_l2:"Analytics",     ae_owner:"—",                rvp:"Jim Smith",     pg_date:"Jun 18"},
+      {account:"Slack — Zoom Video",                    acv_k:620,  apm_l2:"Slack",         ae_owner:"Brian Noonan",     rvp:"Jen Coker",     pg_date:"Jun 2"},
+      {account:"Marriott International",                acv_k:540,  apm_l2:"Marketing",     ae_owner:"Sarah Connelly",   rvp:"Laura Landau",  pg_date:"Jun 14"}
+    ],
+    "Data Foundation": [
+      {account:"Kpmg LLP",                              acv_k:4500, apm_l2:"MuleSoft Legacy",      ae_owner:"Richard Harding",    rvp:"Tamer Azar",   pg_date:"May 10"},
+      {account:"Fedex Corporation",                     acv_k:3000, apm_l2:"INFA / Data Mgmt",    ae_owner:"Jeff Murphy",         rvp:"Laura Landau", pg_date:"Jun 3"},
+      {account:"Deloitte Touche Tohmatsu Limited",      acv_k:2500, apm_l2:"INFA / Data Mgmt",    ae_owner:"Samantha Tsokris",    rvp:"Tamer Azar",   pg_date:"May 22"},
+      {account:"Fedex Corporation",                     acv_k:1766, apm_l2:"MuleSoft Integration", ae_owner:"Jeff Murphy",         rvp:"Laura Landau", pg_date:"Jun 7"},
+      {account:"Robert Half Inc.",                      acv_k:1500, apm_l2:"MuleSoft Integration", ae_owner:"Greg Truckenmiller", rvp:"Amy Smith",    pg_date:"Jun 15"}
+    ]
+  },
+
+  // Deals closed/won in Q2 FY27 to date (stub — derived from CLOUD_AMT aggregate)
+  closed_deals: {
+    "AI & Data": [
+      {account:"WIPRO LIMITED",                       acv_k:590, apm_l2:"Agentforce / Flex Credits", ae_owner:"Mustafa Abbassi", rvp:"Tamer Azar",    close_date:"May 2026"},
+      {account:"Ferguson Enterprises",                acv_k:261, apm_l2:"Data Cloud",                ae_owner:"—",               rvp:"Julie Nassiri", close_date:"Jun 2026"},
+      {account:"CDW Corporation",                     acv_k:103, apm_l2:"Agentforce / Regrello",     ae_owner:"Jordan Rzepka",   rvp:"Ryan Crombeen", close_date:"Jun 2026"},
+      {account:"Fidelity Investments",                acv_k:47,  apm_l2:"Agentforce / Regrello",     ae_owner:"—",               rvp:"Julie Nassiri", close_date:"Jun 2026"},
+      {account:"Toll Brothers, Inc.",                 acv_k:9,   apm_l2:"Agentforce / Flex Credits", ae_owner:"—",               rvp:"Jen Coker",     close_date:"May 2026"}
+    ],
+    "Specialist": [
+      {account:"Fidelity Investments",    acv_k:1062, apm_l2:"Service",        ae_owner:"—",                rvp:"Julie Nassiri", close_date:"May 2026"},
+      {account:"WIPRO LIMITED",           acv_k:347,  apm_l2:"Service",        ae_owner:"—",                rvp:"Tamer Azar",    close_date:"Jun 2026"},
+      {account:"Marriott International",  acv_k:302,  apm_l2:"Service",        ae_owner:"—",                rvp:"Maria Puglisi", close_date:"Jun 2026"},
+      {account:"IBM Corp",                acv_k:193,  apm_l2:"Analytics",      ae_owner:"Douglas Thompson", rvp:"Laura Landau",  close_date:"Jun 2026"},
+      {account:"CGI Group Inc.",          acv_k:168,  apm_l2:"Service",        ae_owner:"—",                rvp:"Jim Smith",     close_date:"Jun 2026"},
+      {account:"Toll Brothers, Inc.",     acv_k:155,  apm_l2:"Analytics",      ae_owner:"—",                rvp:"Julie Nassiri", close_date:"May 2026"},
+      {account:"Hartford Financial",      acv_k:139,  apm_l2:"Service",        ae_owner:"—",                rvp:"Amy Smith",     close_date:"May 2026"},
+      {account:"CDW Corporation",         acv_k:139,  apm_l2:"Service",        ae_owner:"—",                rvp:"Ryan Crombeen", close_date:"Jun 2026"},
+      {account:"Fedex Corporation",       acv_k:111,  apm_l2:"Analytics",      ae_owner:"—",                rvp:"Tamer Azar",    close_date:"Jun 2026"},
+      {account:"Robert Half Inc.",        acv_k:101,  apm_l2:"Analytics",      ae_owner:"—",                rvp:"Amy Smith",     close_date:"May 2026"},
+      {account:"Sabre Corporation",       acv_k:123,  apm_l2:"Service",        ae_owner:"—",                rvp:"Laura Landau",  close_date:"Jun 2026"},
+      {account:"SunTrust Bank",           acv_k:48,   apm_l2:"Service",        ae_owner:"—",                rvp:"Jen Coker",     close_date:"May 2026"}
+    ],
+    "Data Foundation": [
+      {account:"Deloitte Touche Tohmatsu", acv_k:359, apm_l2:"MuleSoft Integration", ae_owner:"Samantha Tsokris", rvp:"Tamer Azar",    close_date:"May 2026"},
+      {account:"Ferguson Enterprises",     acv_k:284, apm_l2:"MuleSoft Integration", ae_owner:"—",                rvp:"Julie Nassiri", close_date:"Jun 2026"},
+      {account:"Marriott International",   acv_k:158, apm_l2:"INFA / Data Mgmt",    ae_owner:"—",                rvp:"Maria Puglisi", close_date:"Jun 2026"},
+      {account:"Norwegian Cruise Line",    acv_k:126, apm_l2:"INFA / Data Mgmt",    ae_owner:"—",                rvp:"Ryan Crombeen", close_date:"Jun 2026"},
+      {account:"Sabre Corporation",        acv_k:50,  apm_l2:"MuleSoft Legacy",      ae_owner:"—",                rvp:"Laura Landau",  close_date:"Jun 2026"},
+      {account:"Genpact Limited",          acv_k:41,  apm_l2:"MuleSoft Integration", ae_owner:"—",                rvp:"Jen Coker",     close_date:"Jun 2026"}
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let activeTab = 'Summary';
+let activeEVP = 'all';
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const fmtM   = v => v === null || v === undefined ? '—' : `$${Math.abs(+v).toFixed(2)}M`;
+const fmtPct = v => v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${(+v).toFixed(1)}%`;
+
+function colorYoY(p)  { if (p === null || p === undefined) return 'val-n'; return p >= 0 ? 'val-g' : p >= -20 ? 'val-o' : 'val-r'; }
+function colorFund(p) { return p >= 80 ? 'val-g' : p >= 55 ? 'val-o' : 'val-r'; }
+function colorCvg(x)  { return x >= 3 ? 'val-g' : x >= 2 ? 'val-o' : 'val-r'; }
+function colorS4(x)   { return x >= 2 ? 'val-g' : x >= 1.3 ? 'val-o' : 'val-r'; }
+function colorVel(p)  { return p >= 85 ? 'val-g' : p >= 60 ? 'val-o' : 'val-r'; }
+function mfjTagClass(m) { if (!m || m === 'None') return 'mfj-none'; if (m === 'IN') return 'mfj-IN'; return m.includes('+') ? 'mfj-up-plus' : 'mfj-up-minus'; }
+
+function getRvpList(evp) {
+  if (evp === 'erenburg') return EVP_RVP.erenburg;
+  if (evp === 'bockholt')  return EVP_RVP.bockholt;
+  return [...EVP_RVP.erenburg, ...EVP_RVP.bockholt];
+}
+
+function computeACV(key, rvpList) {
+  const rmap = ACV_BY_RVP[key] || {};
+  let fy27 = 0, fy26 = 0;
+  rvpList.forEach(r => { if (rmap[r]) { fy27 += rmap[r].fy27; fy26 += rmap[r].fy26; } });
+  return { fy27: +fy27.toFixed(3), fy26: +fy26.toFixed(3) };
+}
+
+function filteredOp(tab, evp, bd) {
+  const rvps = getRvpList(evp);
+  const breakdown = bd || DATA.scorecard[tab].rvp_breakdown;
+  return +Object.entries(breakdown).filter(([r]) => rvps.includes(r)).reduce((s,[,v]) => s + Math.max(0,v), 0).toFixed(3);
+}
+
+// ─── SCORECARD TABLE ─────────────────────────────────────────────────────────
+function renderScorecardTable(tab, evp) {
+  const d    = DATA.scorecard[tab];
+  const rvps = getRvpList(evp);
+  const { fy27: acv, fy26: py } = computeACV(tab, rvps);
+  const op   = filteredOp(tab, evp);
+  const yoy  = py > 0 ? +((acv - py)/py*100).toFixed(1) : null;
+  const fund = d.target_m > 0 ? +(acv/d.target_m*100).toFixed(1) : 0;
+  const gap  = +(d.target_m - acv).toFixed(2);
+  const evpSfx = evp === 'erenburg' ? ' <span style="font-weight:400;font-size:10px;color:#555">(Erenburg)</span>'
+               : evp === 'bockholt'  ? ' <span style="font-weight:400;font-size:10px;color:#555">(Bockholt)</span>'
+               : '';
+
+  // Sub-breakout rows (AI & Data only)
+  let subRows = '';
+  if (d.sub) {
+    Object.entries(d.sub).forEach(([subName, sd]) => {
+      const { fy27: sAcv, fy26: sPy } = computeACV(subName, rvps);
+      const sOp   = filteredOp(tab, evp, sd.rvp_breakdown);
+      const sYoy  = sPy > 0 ? +((sAcv - sPy)/sPy*100).toFixed(1) : null;
+      const sFund = sd.target_m > 0 ? +(sAcv/sd.target_m*100).toFixed(1) : 0;
+      const sGap  = +(sd.target_m - sAcv).toFixed(2);
+      subRows += `<tr class="sub-row">
+        <td class="col-label">↳ ${subName}</td>
+        <td><span class="${colorFund(sFund)}">${fmtM(sAcv)}</span></td>
+        <td><span class="${colorYoY(sYoy)}">${fmtPct(sYoy)}</span></td>
+        <td style="color:#888">${fmtM(sPy)}</td>
+        <td><span class="${colorFund(sFund)}">${fmtPct(sFund)}</span></td>
+        <td><span class="${sGap > 0 ? 'val-r' : 'val-g'}">${fmtM(sGap)}</span></td>
+        <td><span class="${colorVel(sd.velocity_pct)}">${fmtPct(sd.velocity_pct)}</span></td>
+        <td style="color:#aaa">—</td>
+        <td><span class="${colorCvg(sd.coverage_x)}">${sd.coverage_x}x</span></td>
+        <td><span class="${colorS4(sd.s4_coverage_x)}">${sd.s4_coverage_x}x</span></td>
+        <td>${fmtM(sOp)}</td>
+        <td>—</td>
+      </tr>`;
+    });
+  }
+
+  return `
+  <div class="scorecard-wrap">
+    <table class="scorecard-table">
+      <thead>
+        <tr class="col-group-header">
+          <th class="col-label" rowspan="2">FY27 OU</th>
+          <th colspan="3">Q2 ACV COMMIT</th>
+          <th colspan="2">Q2 FUNDING</th>
+          <th colspan="2">Q2 VELOCITY</th>
+          <th colspan="2">Q2 COVERAGE</th>
+          <th colspan="2">Q2 PIPELINE</th>
+        </tr>
+        <tr>
+          <th>$M</th><th>Y/Y</th><th>PY Q2</th>
+          <th>%</th><th>Gap $</th>
+          <th>%</th><th>Vel. Gap</th>
+          <th>CVG.</th><th>S4+ CVG.</th>
+          <th>Open OP</th><th>MFJ None %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="total-row">
+          <td class="col-label">${tab}${evpSfx}</td>
+          <td><span class="metric-big ${colorFund(fund)}">${fmtM(acv)}</span></td>
+          <td><span class="${colorYoY(yoy)}">${fmtPct(yoy)}</span></td>
+          <td style="color:#888">${fmtM(py)}</td>
+          <td><span class="${colorFund(fund)}">${fmtPct(fund)}</span></td>
+          <td><span class="${gap > 0 ? 'val-r' : 'val-g'}">${fmtM(gap)}</span></td>
+          <td><span class="${colorVel(d.velocity_pct)}">${fmtPct(d.velocity_pct)}</span></td>
+          <td>${fmtM(+(d.target_m*(1-d.velocity_pct/100)).toFixed(2))}</td>
+          <td><span class="${colorCvg(d.coverage_x)}">${d.coverage_x}x</span></td>
+          <td><span class="${colorS4(d.s4_coverage_x)}">${d.s4_coverage_x}x</span></td>
+          <td>${fmtM(op)}</td>
+          <td><span class="${d.mfj_no_pct > 25 ? 'val-r' : d.mfj_no_pct > 10 ? 'val-o' : 'val-g'}">${fmtPct(d.mfj_no_pct)}</span></td>
+        </tr>
+        ${subRows}
+        <tr class="note-row">
+          <td class="col-label" style="padding-left:20px">FP Target</td>
+          <td colspan="11" style="text-align:left;color:#888;font-size:10px">${fmtM(d.target_m)} placeholder — update <code>target_m</code> in script</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─── DIRECTS PANEL ───────────────────────────────────────────────────────────
+function renderDirectsPanel(tab, evp) {
+  const scope = evp === 'all' ? ['erenburg','bockholt'] : [evp];
+  const rvpOp = DATA.scorecard[tab].rvp_breakdown;
+  let rows = '';
+  for (const evpKey of scope) {
+    const evpLabel = evpKey === 'erenburg' ? 'Dan Erenburg' : 'Tom Bockholt';
+    const rvps = EVP_RVP[evpKey];
+    for (const rvp of rvps) {
+      const acv  = ACV_BY_RVP[tab]?.[rvp] || { fy26: 0, fy27: 0 };
+      const op   = Math.max(0, rvpOp[rvp] || 0);
+      const yoyR = acv.fy26 > 0 ? +((acv.fy27 - acv.fy26)/acv.fy26*100).toFixed(1) : null;
+      const openN = (DATA.hot_deals[tab]||[]).filter(d => d.rvp === rvp).length;
+      rows += `<tr>
+        <td>${rvp}</td>
+        <td style="color:var(--gray);font-size:10px">${evpLabel}</td>
+        <td><strong>${acv.fy27 > 0 ? fmtM(acv.fy27) : '<span style="color:#bbb">—</span>'}</strong></td>
+        <td style="color:#888">${acv.fy26 > 0 ? fmtM(acv.fy26) : '—'}</td>
+        <td><span class="${colorYoY(yoyR)}">${yoyR !== null ? fmtPct(yoyR) : '—'}</span></td>
+        <td>${op > 0 ? fmtM(op) : '—'}</td>
+        <td>${openN > 0 ? `<span style="font-weight:700;color:var(--blue)">${openN}</span>` : '—'}</td>
+      </tr>`;
+    }
+    const s27  = rvps.reduce((s,r) => s + (ACV_BY_RVP[tab]?.[r]?.fy27||0), 0);
+    const s26  = rvps.reduce((s,r) => s + (ACV_BY_RVP[tab]?.[r]?.fy26||0), 0);
+    const sOp  = rvps.reduce((s,r) => s + Math.max(0, rvpOp[r]||0), 0);
+    const sYoY = s26 > 0 ? +((s27-s26)/s26*100).toFixed(1) : null;
+    rows += `<tr class="subtotal-row">
+      <td colspan="2">${evpLabel} — Subtotal</td>
+      <td>${fmtM(+s27.toFixed(3))}</td>
+      <td style="color:#555">${fmtM(+s26.toFixed(3))}</td>
+      <td><span class="${colorYoY(sYoY)}">${sYoY !== null ? fmtPct(sYoY) : '—'}</span></td>
+      <td>${fmtM(+sOp.toFixed(3))}</td>
+      <td></td>
+    </tr>`;
+  }
+  return `
+  <div class="directs-panel">
+    <div class="directs-header">
+      <h3>Per-Direct Breakdown — ${tab}&nbsp;<span style="font-weight:400;opacity:.8">(Q2 FY27 vs Q2 FY26)</span></h3>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="directs-table">
+      <thead><tr>
+        <th>RVP (Direct)</th><th>Reports To</th>
+        <th>ACV Q2 FY27</th><th>ACV Q2 FY26</th>
+        <th>Y/Y</th><th>Open OP $M</th><th>Open Deals</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    </div>
+    <div class="footnote" style="padding:8px 12px">ACV: GDSO_CRT_ACV_VW · CLOUD_AMT · Q2 FY27 = May–Jul 2026 · Open OP: GDSO_CRT_OP_VW</div>
+  </div>`;
+}
+
+// ─── TOP OPEN DEALS ──────────────────────────────────────────────────────────
+function renderTopOpenDeals(tab, evp) {
+  const rvpList = getRvpList(evp);
+  const deals = (DATA.hot_deals[tab] || [])
+    .filter(d => evp === 'all' || rvpList.includes(d.rvp))
+    .sort((a, b) => b.acv_k - a.acv_k);
+  const total = deals.reduce((s, d) => s + d.acv_k, 0);
+  return `
+  <div class="card">
+    <div class="card-title">Top Deals by Open Pipe <span class="badge">${fmtM(+(total/1000).toFixed(2))}</span></div>
+    ${deals.length === 0
+      ? '<div style="color:#999;font-style:italic;padding:8px 0">No open deals ≥$250K for this filter.</div>'
+      : `<table class="deal-table">
+          <thead><tr>
+            <th class="rank">#</th><th>Account</th><th>ACV</th>
+            <th>Product</th><th>Stage</th><th>MFJ</th><th>Close Q</th>
+          </tr></thead>
+          <tbody>${deals.map((d, i) => `<tr>
+            <td class="rank">${i+1}</td>
+            <td class="acct" title="${d.account}">${d.account}</td>
+            <td class="acv-open">$${(d.acv_k/1000).toFixed(1)}M</td>
+            <td style="font-size:10px;color:#666">${d.apm_l2}</td>
+            <td><span class="deal-tag ${d.forecast_cat.replace(' ','-')}">${d.forecast_cat}</span></td>
+            <td><span class="deal-tag ${mfjTagClass(d.mfj)}">${d.mfj||'None'}</span></td>
+            <td style="color:#888;text-align:center">Q${d.close_qtr}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+  </div>`;
+}
+
+// ─── TOP PG DEALS ────────────────────────────────────────────────────────────
+function renderTopPGDeals(tab, evp) {
+  const rvpList = getRvpList(evp);
+  const deals = (DATA.pg_deals[tab] || [])
+    .filter(d => evp === 'all' || rvpList.includes(d.rvp))
+    .sort((a, b) => b.acv_k - a.acv_k);
+  const total = deals.reduce((s, d) => s + d.acv_k, 0);
+  return `
+  <div class="card">
+    <div class="card-title">Top Deals PG'd in Quarter <span class="badge">${fmtM(+(total/1000).toFixed(2))}</span></div>
+    ${deals.length === 0
+      ? '<div style="color:#999;font-style:italic;padding:8px 0">No PG deals for this filter.</div>'
+      : `<table class="deal-table">
+          <thead><tr>
+            <th class="rank">#</th><th>Account</th><th>ACV</th>
+            <th>Product</th><th>RVP</th><th>PG Date</th>
+          </tr></thead>
+          <tbody>${deals.map((d, i) => `<tr>
+            <td class="rank">${i+1}</td>
+            <td class="acct" title="${d.account}">${d.account}</td>
+            <td class="acv-pg">$${(d.acv_k/1000).toFixed(1)}M</td>
+            <td style="font-size:10px;color:#666">${d.apm_l2}</td>
+            <td style="font-size:10px">${d.rvp}</td>
+            <td style="color:#888;font-size:10px">${d.pg_date}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+    <div class="footnote">Stub — replace with GDSO_CRT_OP_VW WHERE created_date ≥ 2026-05-01</div>
+  </div>`;
+}
+
+// ─── TOP CLOSED DEALS ────────────────────────────────────────────────────────
+function renderTopClosedDeals(tab, evp) {
+  const rvpList = getRvpList(evp);
+  const deals = (DATA.closed_deals[tab] || [])
+    .filter(d => evp === 'all' || rvpList.includes(d.rvp))
+    .sort((a, b) => b.acv_k - a.acv_k);
+  const total = deals.reduce((s, d) => s + d.acv_k, 0);
+  return `
+  <div class="card" style="grid-column:1/-1">
+    <div class="card-title">Top Deals Closed — Q2 FY27 to Date <span class="badge" style="background:var(--green)">${fmtM(+(total/1000).toFixed(2))}</span></div>
+    ${deals.length === 0
+      ? '<div style="color:#999;font-style:italic;padding:8px 0">No closed deals for this filter.</div>'
+      : `<table class="deal-table">
+          <thead><tr>
+            <th class="rank">#</th><th>Account</th><th>ACV Booked</th>
+            <th>Product</th><th>AE Owner</th><th>RVP</th><th>Close Date</th>
+          </tr></thead>
+          <tbody>${deals.map((d, i) => `<tr>
+            <td class="rank">${i+1}</td>
+            <td class="acct" title="${d.account}">${d.account}</td>
+            <td class="acv-won">$${(d.acv_k/1000).toFixed(2)}M</td>
+            <td style="font-size:10px;color:#666">${d.apm_l2}</td>
+            <td style="font-size:10px;color:#555">${d.ae_owner}</td>
+            <td style="font-size:10px">${d.rvp}</td>
+            <td style="color:#888;font-size:10px">${d.close_date}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+    <div class="footnote">Stub — derived from CLOUD_AMT aggregate (GDSO_CRT_ACV_VW). Replace with deal-level query for exact account/AE data.</div>
+  </div>`;
+}
+
+// ─── SPECIALIST STATS TABLE ──────────────────────────────────────────────────
+function renderSpecialistStats(tab, evp, flatList = false) {
+  const scope = evp === 'all' ? ['erenburg','bockholt'] : [evp];
+  const rvpOp = DATA.scorecard[tab].rvp_breakdown;
+
+  // FY27 PG: aggregate from pg_deals by RVP
+  const pgFy27 = {};
+  (DATA.pg_deals[tab] || []).forEach(d => {
+    pgFy27[d.rvp] = (pgFy27[d.rvp] || 0) + d.acv_k / 1000;
+  });
+
+  let rows = '';
+  for (const evpKey of scope) {
+    const evpLabel = evpKey === 'erenburg' ? 'Dan Erenburg' : 'Tom Bockholt';
+    const rvps = EVP_RVP[evpKey];
+
+    for (const rvp of rvps) {
+      const acv27  = ACV_BY_RVP[tab]?.[rvp]?.fy27 || 0;
+      const acv26  = ACV_BY_RVP[tab]?.[rvp]?.fy26 || 0;
+      const acvYoY = acv26 > 0 ? +((acv27-acv26)/acv26*100).toFixed(1) : null;
+
+      const op27  = Math.max(0, rvpOp[rvp] || 0);
+      const op26  = OP_FY26_BY_RVP[tab]?.[rvp] || 0;
+      const opYoY = op26 > 0 ? +((op27-op26)/op26*100).toFixed(1) : null;
+
+      const pg27  = +(pgFy27[rvp] || 0).toFixed(3);
+      const pg26  = PG_FY26_BY_RVP[tab]?.[rvp] || 0;
+      const pgYoY = pg26 > 0 ? +((pg27-pg26)/pg26*100).toFixed(1) : null;
+
+      rows += `<tr>
+        <td><strong>${rvp}</strong></td>
+        <td style="color:var(--gray);font-size:10px">${evpLabel}</td>
+        <td>${acv27 > 0 ? fmtM(acv27) : '<span style="color:#bbb">—</span>'}</td>
+        <td><span class="${colorYoY(acvYoY)}">${acvYoY !== null ? fmtPct(acvYoY) : '—'}</span></td>
+        <td>${op27 > 0 ? fmtM(op27) : '—'}</td>
+        <td><span class="${colorYoY(opYoY)}">${opYoY !== null ? fmtPct(opYoY) : '—'}</span></td>
+        <td>${pg27 > 0 ? fmtM(pg27) : '—'}</td>
+        <td><span class="${colorYoY(pgYoY)}">${pgYoY !== null ? fmtPct(pgYoY) : '—'}</span></td>
+      </tr>`;
+    }
+
+    const s27Acv = rvps.reduce((s,r) => s + (ACV_BY_RVP[tab]?.[r]?.fy27||0), 0);
+    const s26Acv = rvps.reduce((s,r) => s + (ACV_BY_RVP[tab]?.[r]?.fy26||0), 0);
+    const sOp27  = rvps.reduce((s,r) => s + Math.max(0, rvpOp[r]||0), 0);
+    const sOp26  = rvps.reduce((s,r) => s + (OP_FY26_BY_RVP[tab]?.[r]||0), 0);
+    const sPg27  = rvps.reduce((s,r) => s + (pgFy27[r]||0), 0);
+    const sPg26  = rvps.reduce((s,r) => s + (PG_FY26_BY_RVP[tab]?.[r]||0), 0);
+    const stAcvYoY = s26Acv > 0 ? +((s27Acv-s26Acv)/s26Acv*100).toFixed(1) : null;
+    const stOpYoY  = sOp26  > 0 ? +((sOp27-sOp26)/sOp26*100).toFixed(1)   : null;
+    const stPgYoY  = sPg26  > 0 ? +((sPg27-sPg26)/sPg26*100).toFixed(1)   : null;
+
+    if (!flatList) rows += `<tr class="subtotal-row">
+      <td colspan="2">${evpLabel} — Subtotal</td>
+      <td>${fmtM(+s27Acv.toFixed(3))}</td>
+      <td><span class="${colorYoY(stAcvYoY)}">${stAcvYoY !== null ? fmtPct(stAcvYoY) : '—'}</span></td>
+      <td>${fmtM(+sOp27.toFixed(3))}</td>
+      <td><span class="${colorYoY(stOpYoY)}">${stOpYoY !== null ? fmtPct(stOpYoY) : '—'}</span></td>
+      <td>${fmtM(+sPg27.toFixed(3))}</td>
+      <td><span class="${colorYoY(stPgYoY)}">${stPgYoY !== null ? fmtPct(stPgYoY) : '—'}</span></td>
+    </tr>`;
+  }
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Direct Breakdown — ${tab} <span style="font-weight:400;font-size:10px;color:#888">(Q2 FY27 vs Q2 FY26)</span></div>
+    <div style="overflow-x:auto">
+    <table class="directs-table">
+      <thead><tr>
+        <th>Specialist (RVP)</th><th>Reports To</th>
+        <th>ACV</th><th>ACV Y/Y</th>
+        <th>Open OP</th><th>OP Y/Y</th>
+        <th>PG Q2</th><th>PG Y/Y</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    </div>
+    <div class="footnote">🗒️ OP Y/Y &amp; PG Y/Y are stub — replace with Q2 FY26 GDSO_CRT_OP_VW actuals · PG Q2 FY27 aggregated from pg_deals</div>
+  </div>`;
+}
+
+// ─── DEAL BAND × PRODUCT TABLE ───────────────────────────────────────────────
+function renderDealBandProduct(tab, evp) {
+  const BANDS = [
+    { label: '$1M+' },
+    { label: '$500K–$1M' },
+    { label: '$250K–$500K' },
+    { label: '<$250K' }
+  ];
+  const getBand = k => {
+    if (k >= 1000) return '$1M+';
+    if (k >= 500)  return '$500K–$1M';
+    if (k >= 250)  return '$250K–$500K';
+    return '<$250K';
+  };
+
+  const rvpList = getRvpList(evp);
+  const filt    = d => evp === 'all' || rvpList.includes(d.rvp);
+
+  const opDeals  = (DATA.hot_deals[tab]    || []).filter(filt);
+  const pgDeals  = (DATA.pg_deals[tab]     || []).filter(filt);
+  const acvDeals = (DATA.closed_deals[tab] || []).filter(filt);
+
+  const products = [...new Set([...opDeals, ...pgDeals, ...acvDeals].map(d => d.apm_l2))].sort();
+  if (!products.length) return '';
+
+  const sumBy = (arr, prod, band) =>
+    arr.filter(d => d.apm_l2 === prod && getBand(d.acv_k) === band)
+       .reduce((s, d) => s + d.acv_k / 1000, 0);
+  const sumProd = (arr, prod) =>
+    arr.filter(d => d.apm_l2 === prod).reduce((s, d) => s + d.acv_k / 1000, 0);
+  const getPy = (prod, metric) => {
+    if (evp === 'all') {
+      return (PROD_FY26[tab]?.erenburg?.[prod]?.[metric] || 0) +
+             (PROD_FY26[tab]?.bockholt?.[prod]?.[metric]  || 0);
+    }
+    return PROD_FY26[tab]?.[evp]?.[prod]?.[metric] || 0;
+  };
+
+  let rows = '';
+  for (const prod of products) {
+    const acv27  = sumProd(acvDeals, prod);
+    const op27   = sumProd(opDeals,  prod);
+    const pg27   = sumProd(pgDeals,  prod);
+    const acv26  = getPy(prod, 'acv');
+    const op26   = getPy(prod, 'op');
+    const pg26   = getPy(prod, 'pg');
+    const acvYoY = acv26 > 0 ? +((acv27 - acv26) / acv26 * 100).toFixed(1) : null;
+    const opYoY  = op26  > 0 ? +((op27  - op26)  / op26  * 100).toFixed(1) : null;
+    const pgYoY  = pg26  > 0 ? +((pg27  - pg26)  / pg26  * 100).toFixed(1) : null;
+
+    rows += `<tr style="background:#f4f6f9">
+      <td style="padding-left:10px;font-weight:700;color:var(--navy)">${prod}</td>
+      <td>${acv27 > 0 ? fmtM(acv27) : '<span style="color:#ccc">—</span>'}</td>
+      <td><span class="${colorYoY(acvYoY)}">${acvYoY !== null ? fmtPct(acvYoY) : '—'}</span></td>
+      <td>${op27  > 0 ? fmtM(op27)  : '<span style="color:#ccc">—</span>'}</td>
+      <td><span class="${colorYoY(opYoY)}">${opYoY  !== null ? fmtPct(opYoY)  : '—'}</span></td>
+      <td>${pg27  > 0 ? fmtM(pg27)  : '<span style="color:#ccc">—</span>'}</td>
+      <td><span class="${colorYoY(pgYoY)}">${pgYoY  !== null ? fmtPct(pgYoY)  : '—'}</span></td>
+    </tr>`;
+
+    for (const b of BANDS) {
+      const bAcv = sumBy(acvDeals, prod, b.label);
+      const bOp  = sumBy(opDeals,  prod, b.label);
+      const bPg  = sumBy(pgDeals,  prod, b.label);
+      if (bAcv === 0 && bOp === 0 && bPg === 0) continue;
+      const split   = BAND_SPLIT[b.label] || 0;
+      const bAcv26  = getPy(prod, 'acv') * split;
+      const bOp26   = getPy(prod, 'op')  * split;
+      const bPg26   = getPy(prod, 'pg')  * split;
+      const bAcvYoY = bAcv26 > 0 ? +((bAcv - bAcv26) / bAcv26 * 100).toFixed(1) : null;
+      const bOpYoY  = bOp26  > 0 ? +((bOp  - bOp26)  / bOp26  * 100).toFixed(1) : null;
+      const bPgYoY  = bPg26  > 0 ? +((bPg  - bPg26)  / bPg26  * 100).toFixed(1) : null;
+      rows += `<tr style="font-size:11px">
+        <td style="padding-left:26px;color:#777">↳ ${b.label}</td>
+        <td style="color:#555">${bAcv > 0 ? fmtM(bAcv) : '—'}</td>
+        <td><span class="${colorYoY(bAcvYoY)}" style="font-size:10px">${bAcvYoY !== null ? fmtPct(bAcvYoY) : '—'}</span></td>
+        <td style="color:#555">${bOp  > 0 ? fmtM(bOp)  : '—'}</td>
+        <td><span class="${colorYoY(bOpYoY)}"  style="font-size:10px">${bOpYoY  !== null ? fmtPct(bOpYoY)  : '—'}</span></td>
+        <td style="color:#555">${bPg  > 0 ? fmtM(bPg)  : '—'}</td>
+        <td><span class="${colorYoY(bPgYoY)}"  style="font-size:10px">${bPgYoY  !== null ? fmtPct(bPgYoY)  : '—'}</span></td>
+      </tr>`;
+    }
+  }
+
+  const evpLabel = evp === 'erenburg' ? 'Dan Erenburg'
+                 : evp === 'bockholt' ? 'Tom Bockholt'
+                 : 'Combined';
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Product × Deal Band — ${tab} <span style="font-weight:400;font-size:10px;color:#888">${evpLabel} · Q2 FY27 vs Q2 FY26</span></div>
+    <div style="overflow-x:auto">
+    <table class="directs-table">
+      <thead><tr>
+        <th style="min-width:180px">Product / Band</th>
+        <th>ACV</th><th>ACV Y/Y</th>
+        <th>Open OP</th><th>OP Y/Y</th>
+        <th>PG Q2</th><th>PG Y/Y</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    </div>
+    <div class="footnote">🗒️ Y/Y uses stub PROD_FY26 baselines · Band Y/Y derived from assumed split ($1M+:42%, $500K–1M:28%, $250K–500K:18%, &lt;$250K:12%) — replace with Q2 FY26 deal-level data</div>
+  </div>`;
+}
+
+// ─── HOTSPOTS ────────────────────────────────────────────────────────────────
+function renderHotspots(evp) {
+  const alerts = [];
+  const rvps = getRvpList(evp);
+  DATA.tabs.forEach(tab => {
+    const { fy27: acv, fy26: py } = computeACV(tab, rvps);
+    const d = DATA.scorecard[tab];
+    const yoy = py > 0 ? (acv - py)/py*100 : null;
+    if (yoy !== null && yoy < -50)
+      alerts.push({ type:'red', icon:'↓', text:`<strong>${tab}</strong>: ACV Y/Y <strong>${yoy.toFixed(0)}%</strong> vs PY Q2 ($${py.toFixed(2)}M → $${acv.toFixed(2)}M). Funding ${(acv/d.target_m*100).toFixed(0)}% of FP target.` });
+    if (d.s4_coverage_x < 1.5)
+      alerts.push({ type:'red', icon:'!', text:`<strong>${tab}</strong>: S4+ Coverage ${d.s4_coverage_x}x — below 1.5x threshold.` });
+    if (d.mfj_no_pct > 15)
+      alerts.push({ type:'orange', icon:'⚑', text:`<strong>${tab}</strong>: ${d.mfj_no_pct.toFixed(1)}% of open pipeline has no MFJ flag.` });
+  });
+  const fixed = [
+    { num:1, text:'FedEx / FXF alignment — three open deals ~$6.2M across Data Foundation (MuleSoft + INFA). Coordinate Jeff Murphy / Samantha Tsokris.' },
+    { num:2, text:'Tamer Azar leads with $15.2M total OP. Identify repeatable patterns and replicate across other directs.' },
+    { num:3, text:'AI & Data: Agentforce pipe strong ($6.48M) but Data Cloud lagging ($4.96M, 73.8% velocity). Prioritize Data Cloud Q2 close motion.' },
+    { num:4, text:'Specialist: Tableau pipeline concentrated in Julie Nassiri / Tamer Azar. Develop plays for Bockholt directs.' },
+  ];
+  return `
+  <div class="card" style="grid-column:1/-1">
+    <div class="card-title">Hotspots &amp; Alerts <span class="badge" style="background:var(--red)">${alerts.length + fixed.length}</span></div>
+    <ul class="hotspot-list">
+      ${alerts.map(a => `<li class="hotspot-item"><div class="hotspot-icon ${a.type}">${a.icon}</div><div class="hotspot-text">${a.text}</div></li>`).join('')}
+      ${fixed.map(a  => `<li class="hotspot-item"><div class="hotspot-num">${a.num}</div><div class="hotspot-text">${a.text}</div></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+// ─── SUMMARY TAB ─────────────────────────────────────────────────────────────
+function renderSummaryContent(evp) {
+  const rvps = getRvpList(evp);
+  const evpLbl = evp === 'erenburg' ? ' — Dan Erenburg' : evp === 'bockholt' ? ' — Tom Bockholt' : '';
+
+  const rows = DATA.tabs.map(tab => {
+    const { fy27: acv, fy26: py } = computeACV(tab, rvps);
+    const d    = DATA.scorecard[tab];
+    const yoy  = py > 0 ? +((acv - py)/py*100).toFixed(1) : null;
+    const fund = +(acv/d.target_m*100).toFixed(1);
+    const gap  = +(d.target_m - acv).toFixed(2);
+    const op   = filteredOp(tab, evp);
+    // Sub-rows for tabs with sub
+    let subHtml = '';
+    if (d.sub) {
+      subHtml = Object.entries(d.sub).map(([subName, sd]) => {
+        const { fy27: sAcv, fy26: sPy } = computeACV(subName, rvps);
+        const sYoy = sPy > 0 ? +((sAcv-sPy)/sPy*100).toFixed(1) : null;
+        const sFund = +(sAcv/sd.target_m*100).toFixed(1);
+        return `<tr class="sub-row">
+          <td class="col-label" onclick="switchToTab('${tab}')" style="cursor:pointer;color:#666">↳ ${subName}</td>
+          <td><span class="${colorFund(sFund)}">${fmtM(sAcv)}</span></td>
+          <td><span class="${colorYoY(sYoy)}">${fmtPct(sYoy)}</span></td>
+          <td style="color:#aaa">${fmtM(sPy)}</td>
+          <td><span class="${colorFund(sFund)}">${fmtPct(sFund)}</span></td>
+          <td colspan="5" style="color:#aaa">—</td>
+        </tr>`;
+      }).join('');
+    }
+    return `<tr>
+      <td class="col-label" onclick="switchToTab('${tab}')" style="cursor:pointer;color:var(--blue)">${tab}</td>
+      <td><span class="metric-big ${colorFund(fund)}">${fmtM(acv)}</span></td>
+      <td><span class="${colorYoY(yoy)}">${fmtPct(yoy)}</span></td>
+      <td style="color:#888">${fmtM(py)}</td>
+      <td><span class="${colorFund(fund)}">${fmtPct(fund)}</span></td>
+      <td><span class="${gap > 0 ? 'val-r' : 'val-g'}">${fmtM(gap)}</span></td>
+      <td><span class="${colorCvg(d.coverage_x)}">${d.coverage_x}x</span></td>
+      <td><span class="${colorS4(d.s4_coverage_x)}">${d.s4_coverage_x}x</span></td>
+      <td>${fmtM(op)}</td>
+    </tr>${subHtml}`;
+  });
+
+  const totAcv = +DATA.tabs.reduce((s,t) => s + computeACV(t, rvps).fy27, 0).toFixed(2);
+  const totTgt = DATA.tabs.reduce((s,t) => s + DATA.scorecard[t].target_m, 0);
+  const totOp  = +DATA.tabs.reduce((s,t) => s + filteredOp(t, evp), 0).toFixed(2);
+
+  const miniCards = DATA.tabs.map(tab => {
+    const { fy27: acv, fy26: py } = computeACV(tab, rvps);
+    const d    = DATA.scorecard[tab];
+    const yoy  = py > 0 ? +((acv-py)/py*100).toFixed(1) : null;
+    const fund = +(acv/d.target_m*100).toFixed(1);
+    const subLabel = tab === 'AI & Data' ? 'Agentforce + Data Cloud'
+                   : tab === 'Specialist' ? 'Service / Analytics / Slack'
+                   : 'MuleSoft + Informatica';
+    return `<div class="mini-card" onclick="switchToTab('${tab}')">
+      <div class="mini-card-name">${tab}</div>
+      <div class="mini-card-sub">${subLabel}</div>
+      <div class="mini-card-acv ${colorFund(fund)}">${fmtM(acv)}</div>
+      <div class="mini-card-note">FP ${fmtM(d.target_m)} · ${fmtPct(fund)} funded</div>
+      <div class="mini-card-row">
+        <span><span style="color:#888">Y/Y</span> <span class="${colorYoY(yoy)}">${fmtPct(yoy)}</span></span>
+        <span><span style="color:#888">CVG</span> <span class="${colorCvg(d.coverage_x)}">${d.coverage_x}x</span></span>
+        <span><span style="color:#888">S4+</span> <span class="${colorS4(d.s4_coverage_x)}">${d.s4_coverage_x}x</span></span>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="scorecard-wrap">
+    <table class="scorecard-table">
+      <thead>
+        <tr class="col-group-header">
+          <th class="col-label" rowspan="2">Business Line${evpLbl}</th>
+          <th colspan="3">Q2 ACV COMMIT</th>
+          <th colspan="2">Q2 FUNDING</th>
+          <th colspan="2">Q2 COVERAGE</th>
+          <th>Q2 PIPELINE</th>
+        </tr>
+        <tr><th>$M</th><th>Y/Y</th><th>PY Q2</th><th>%</th><th>Gap $</th><th>CVG.</th><th>S4+</th><th>Open OP</th></tr>
+      </thead>
+      <tbody>
+        ${rows.join('')}
+        <tr class="total-row">
+          <td class="col-label">TOTAL</td>
+          <td><span class="metric-big ${colorFund(totAcv/totTgt*100)}">${fmtM(totAcv)}</span></td>
+          <td colspan="2"></td>
+          <td><span class="${colorFund(totAcv/totTgt*100)}">${fmtPct(totAcv/totTgt*100)}</span></td>
+          <td><span class="val-r">${fmtM(+(totTgt-totAcv).toFixed(2))}</span></td>
+          <td colspan="2"></td>
+          <td><strong>${fmtM(totOp)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="mini-cards">${miniCards}</div>
+  <div class="grid-2">${renderHotspots(evp)}</div>`;
+}
+
+// ─── PRODUCT TAB CONTENT ─────────────────────────────────────────────────────
+function renderProductContent(tab, evp) {
+  return `
+    ${renderScorecardTable(tab, evp)}
+    ${renderSpecialistStats(tab, evp, tab === 'Specialist')}
+    <div class="grid-2">
+      ${renderTopOpenDeals(tab, evp)}
+      ${renderTopPGDeals(tab, evp)}
+    </div>
+    ${renderDealBandProduct(tab, evp)}
+    <div class="grid-2">
+      ${renderTopClosedDeals(tab, evp)}
+    </div>`;
+}
+
+// ─── TAB / EVP SWITCHING ─────────────────────────────────────────────────────
+function switchToTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderActivePane(tab);
+}
+
+function copyFeedbackLink() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('feedbackBtn');
+    btn.textContent = '✓ Copied!';
+    btn.style.background = '#e6f4ea';
+    btn.style.borderColor = '#2E844A';
+    btn.style.color = '#2E844A';
+    setTimeout(() => {
+      btn.textContent = '\u{1F517} Copy Link';
+      btn.style.background = '#f0f4ff';
+      btn.style.borderColor = '#c0cfe8';
+      btn.style.color = '#032D60';
+    }, 2000);
+  }).catch(() => {
+    prompt('Copy this link to share:', url);
+  });
+}
+
+function setEVP(btn) {
+  activeEVP = btn.dataset.evp;
+  document.querySelectorAll('.evp-btn').forEach(b => b.classList.toggle('active', b === btn));
+  renderActivePane(activeTab);
+}
+
+function renderActivePane(tab) {
+  document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+  const pane = document.getElementById(`pane-${tab.replace(/\W/g,'')}`);
+  if (!pane) return;
+  pane.classList.add('active');
+  pane.innerHTML = tab === 'Summary'
+    ? renderSummaryContent(activeEVP)
+    : renderProductContent(tab, activeEVP);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  const tabBar = document.getElementById('tabBar');
+  const main   = document.getElementById('mainContent');
+  const allTabs = ['Summary', ...DATA.tabs];
+
+  allTabs.forEach(tab => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (tab === 'Summary' ? ' active' : '');
+    btn.dataset.tab = tab;
+    btn.textContent = tab;
+    btn.addEventListener('click', () => switchToTab(tab));
+    tabBar.appendChild(btn);
+
+    const pane = document.createElement('div');
+    pane.className = 'tab-content';
+    pane.id = `pane-${tab.replace(/\W/g,'')}`;
+    main.appendChild(pane);
+  });
+
+  renderActivePane('Summary');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
